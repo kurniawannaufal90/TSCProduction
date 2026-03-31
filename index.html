@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TSC Production - Official Pricelist</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #050a0f;
+            --card-dark: #0d141c;
+            --accent-green: #10b981;
+            --accent-red: #ff4d4d;
+            --accent-amber: #fbbf24;
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+        }
+
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            padding-bottom: 120px;
+            overflow-x: hidden;
+        }
+
+        /* --- LOCK SCREEN SECTION --- */
+        #lockScreen {
+            display: none; 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-dark); z-index: 2000;
+            flex-direction: column; justify-content: center; align-items: center; text-align: center;
+            padding: 20px;
+        }
+
+        .lock-content { max-width: 450px; animation: fadeIn 0.8s ease-out; }
+
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(20px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+
+        .status-pill { 
+            display: inline-flex; align-items: center; gap: 12px;
+            padding: 8px 22px; border-radius: 50px; font-size: 0.85rem; 
+            font-weight: 800; margin-bottom: 40px; border: 1.5px solid currentColor;
+            text-transform: uppercase; letter-spacing: 2px;
+        }
+
+        .sonar-icon {
+            display: block; width: 12px; height: 12px;
+            background: currentColor; border-radius: 50%;
+            position: relative;
+        }
+
+        .sonar-icon::before {
+            content: ''; position: absolute; top: 50%; left: 50%;
+            width: 100%; height: 100%; border: 2px solid currentColor;
+            border-radius: 50%; transform: translate(-50%, -50%) scale(1);
+            opacity: 0.8; animation: sonarPing 2s infinite cubic-bezier(0.36, 0.11, 0.89, 0.32);
+        }
+
+        @keyframes sonarPing {
+            0% { transform: translate(-50%, -50%) scale(1); opacity: 0.8; }
+            100% { transform: translate(-50%, -50%) scale(3.5); opacity: 0; }
+        }
+
+        #lockHeading { font-size: 2.5rem; font-weight: 800; margin: 0 0 15px 0; letter-spacing: -1px; color: #ffffff; }
+        #lockDetail { color: #f8fafc; line-height: 1.4; margin-bottom: 45px; font-size: 1.35rem; font-weight: 400; }
+
+        .reopen-box { 
+            background: rgba(255,255,255,0.03); 
+            padding: 25px 45px; border-radius: 24px; 
+            border: 1px solid rgba(255,255,255,0.05);
+            display: inline-block;
+        }
+
+        #reopenTime { font-weight: 800; font-size: 1.8rem; color: var(--accent-green); margin-top: 8px; }
+
+        /* --- APP CONTENT SECTION --- */
+        .hero { padding: 80px 8% 20px; text-align: center; }
+        .hero h1 { 
+            font-size: 3rem; margin: 0; font-weight: 800; letter-spacing: -2px;
+            background: linear-gradient(to bottom, #fff, #64748b);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .hero p { color: var(--accent-green); font-weight: 600; margin-top: 10px; font-size: 1.5rem; }
+
+        .nav-container { display: flex; justify-content: center; gap: 10px; margin-bottom: 30px; }
+        .nav-btn {
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1);
+            color: var(--text-dim); padding: 10px 20px; border-radius: 12px;
+            cursor: pointer; font-weight: 600; transition: 0.3s; font-family: inherit;
+        }
+        .nav-btn.active { 
+            border-color: var(--accent-green); 
+            color: #050a0f; 
+            background: var(--accent-green); 
+            font-weight: 800;
+        }
+
+        .page { display: none; }
+        .page.active { display: block; }
+
+        .container { 
+            max-width: 900px; margin: 0 auto; padding: 20px 5%; 
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px;
+        }
+
+        .product-item {
+            display: flex; flex-direction: column; background: var(--card-dark);
+            border-radius: 20px; border: 1px solid rgba(255,255,255,0.03);
+            cursor: pointer; transition: 0.3s; overflow: hidden; position: relative;
+        }
+        .product-item.selected { border-color: var(--accent-green); background: rgba(16, 185, 129, 0.05); }
+        
+        .product-thumb { width: 100%; height: 180px; object-fit: cover; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        
+        .check-box {
+            position: absolute; top: 12px; right: 12px; width: 26px; height: 26px; 
+            background: rgba(5,10,15,0.6); border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 8px; display: flex; align-items: center; justify-content: center;
+        }
+        .selected .check-box { background: var(--accent-green); border-color: var(--accent-green); }
+        .selected .check-box::after { content: '✓'; color: #050a0f; font-weight: 900; }
+
+        .product-info { padding: 15px 20px; }
+
+        .product-name { font-weight: 600; margin-bottom: 5px; font-size: 1.05rem; }
+        .product-price { color: var(--accent-green); font-weight: 800; }
+
+        #cartBar {
+            position: fixed; bottom: 30px; left: 50%; transform: translate(-50%, 150%);
+            width: 90%; max-width: 500px; background: var(--accent-green); color: #050a0f;
+            padding: 15px 30px; border-radius: 100px; display: flex; 
+            justify-content: space-between; align-items: center; font-weight: 800;
+            transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); z-index: 1000;
+        }
+        #cartBar.active { transform: translate(-50%, 0); }
+        
+        .btn-checkout { 
+            background: #050a0f; color: #fff; border: none; 
+            padding: 10px 25px; border-radius: 50px; cursor: pointer; font-weight: 800; 
+        }
+
+        @media (max-width: 600px) {
+            .container { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+            .product-thumb { height: 130px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="lockScreen">
+        <div class="lock-content">
+            <div class="status-pill" id="lockBadge">
+                <span class="sonar-icon"></span>
+                <span class="status-text">STATUS</span>
+            </div>
+            <h1 id="lockHeading">Perbaikan</h1>
+            <p id="lockDetail">Mohon menunggu sebentar.</p>
+            <div class="reopen-box">
+                <div style="font-size: 0.75rem; color: var(--text-dim); font-weight: 600; letter-spacing: 1px;">ESTIMASI KEMBALI</div>
+                <div id="reopenTime">-</div>
+            </div>
+            <p style="margin-top: 50px; font-size: 1.2rem; opacity: 0.4; font-weight: 600; letter-spacing: 2px;">© TSC PRODUCTION</p>
+        </div>
+    </div>
+
+    <div id="mainApp">
+        <section class="hero">
+            <h1 id="heroTitle">TSC PRODUCTION</h1>
+            <p id="heroSub">Pilih layanan anda</p>
+        </section>
+
+        <div class="nav-container">
+            <button class="nav-btn active" onclick="switchPage('pricelist', this)">Pricelist</button>
+            <button class="nav-btn" onclick="switchPage('info', this)">Update & Info</button>
+        </div>
+
+        <div id="pricelistPage" class="page active">
+            <div class="container" id="itemList"></div>
+        </div>
+
+        <div id="infoPage" class="page">
+            <div class="container" id="infoContent"></div>
+        </div>
+
+        <div style="text-align: center; padding: 60px 0; opacity: 0.2; font-weight: 800; letter-spacing: 2px; font-size: 1.2rem;">© TSC PRODUCTION</div>
+    </div>
+
+    <div id="cartBar">
+        <div style="display: flex; flex-direction: column;">
+            <span style="font-size: 0.65rem; font-weight: 600; opacity: 0.8;">ESTIMASI TOTAL</span>
+            <span id="totalPrice">Rp.0,-</span>
+        </div>
+        <button class="btn-checkout" onclick="sendWA()">PESAN SEKARANG</button>
+    </div>
+
+    <script>
+        const scriptUrl = 'https://script.google.com/macros/s/AKfycbzf09tvVYnfqTkDnvh4RvggVsU--gVBUZHiOajB5VRsZP7h7SlVOC7cyyzmORq_n9f5/exec';
+        let selectedItems = [];
+        let waNumber = "";
+        let shopTitle = "";
+        let lastHash = "";
+
+        function switchPage(id, btn) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(id + 'Page').classList.add('active');
+            btn.classList.add('active');
+            updateCartBar();
+        }
+
+        async function updateSystem() {
+            try {
+                const res = await fetch(`${scriptUrl}?t=${Date.now()}`);
+                const data = await res.json();
+                const currentHash = JSON.stringify(data);
+                if(currentHash === lastHash) return;
+                lastHash = currentHash;
+
+                waNumber = data.settings.nomor_wa;
+                shopTitle = data.settings.judul;
+                document.getElementById('heroTitle').innerText = data.settings.judul;
+                document.getElementById('heroSub').innerText = data.settings.sub_judul;
+
+                const status = data.settings.status_toko.toUpperCase();
+                if(["MAINTENANCE", "TUTUP", "OFFLINE"].includes(status)) {
+                    renderLock(data, status);
+                } else {
+                    document.getElementById('lockScreen').style.display = 'none';
+                    document.getElementById('mainApp').style.display = 'block';
+                    renderItems(data.items);
+                    renderUpdates(data.updates);
+                }
+            } catch (e) { console.error("Update Error:", e); }
+        }
+
+        function formatImg(url) {
+            if(!url) return 'https://placehold.co/400x300?text=No+Image';
+            if(url.includes('drive.google.com')) {
+                const id = url.match(/[-\w]{25,}/);
+                return id ? `https://drive.google.com/thumbnail?sz=w500&id=${id[0]}` : url;
+            }
+            return url;
+        }
+
+        function renderItems(items) {
+            const list = document.getElementById('itemList');
+            list.innerHTML = items.map(item => {
+                const sel = selectedItems.some(i => i.name === item.nama);
+                
+                // CEK APAKAH HARGA ADALAH COMING SOON
+                const isComingSoon = item.harga.toUpperCase().includes("SOON");
+
+                return `
+                    <div class="product-item ${sel ? 'selected' : ''}" onclick="${isComingSoon ? '' : `toggleItem(this, '${item.nama}', '${item.harga}')`}">
+                        <div class="check-box" style="${isComingSoon ? 'display:none;' : ''}"></div>
+                        <img src="${formatImg(item.gambar)}" class="product-thumb" style="${isComingSoon ? 'filter: grayscale(1) opacity(0.5);' : ''}">
+                        <div class="product-info">
+                            ${isComingSoon ? `<span class="status-label">COMING SOON</span>` : ''}
+                            <div class="product-name">${item.nama}</div>
+                            <div class="product-price">${item.harga}</div>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        function renderUpdates(updates) {
+    const container = document.getElementById('infoContent');
+    
+    if (!updates || updates.length === 0) {
+        container.innerHTML = `<p style="grid-column: 1/-1; text-align:center; opacity:0.3; margin-top:40px;">Belum ada informasi terbaru.</p>`;
+        return;
+    }
+
+    // Kita pakai struktur class yang sama persis dengan renderItems
+    container.innerHTML = updates.map(u => `
+        <div class="product-item" style="cursor:default;">
+            <div class="check-box" style="display:none;"></div> <img src="${formatImg(u.gambar)}" class="product-thumb">
+            
+            <div class="product-info">
+                <div class="product-name">${u.judul}</div>
+                
+                <div class="product-price">${u.deskripsi}</div>
+                
+                <div class="info-desc" style="margin-top: 5px; text-transform: uppercase; font-weight: 600; color: var(--accent-green);">${u.tipe}
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+        function toggleItem(el, name, price) {
+            el.classList.toggle('selected');
+            const idx = selectedItems.findIndex(i => i.name === name);
+            if(idx > -1) selectedItems.splice(idx, 1);
+            else selectedItems.push({name, price});
+            updateCartBar();
+        }
+
+        function updateCartBar() {
+            const isPricelist = document.getElementById('pricelistPage').classList.contains('active');
+            const bar = document.getElementById('cartBar');
+            if(selectedItems.length > 0 && isPricelist) {
+                bar.classList.add('active');
+                let total = 0;
+                selectedItems.forEach(i => {
+                    let p = parseInt(i.price.replace(/[^\d]/g, ''));
+                    if(!isNaN(p)) total += p;
+                });
+                document.getElementById('totalPrice').innerText = `Rp.${total.toLocaleString('id-ID')},-`;
+            } else {
+                bar.classList.remove('active');
+            }
+        }
+
+        function renderLock(data, status) {
+            document.getElementById('mainApp').style.display = 'none';
+            document.getElementById('cartBar').classList.remove('active');
+            const lock = document.getElementById('lockScreen');
+            lock.style.display = 'flex';
+            
+            const badge = document.getElementById('lockBadge');
+            const statusT = badge.querySelector('.status-text');
+            const head = document.getElementById('lockHeading');
+            const det = document.getElementById('lockDetail');
+            const re = document.getElementById('reopenTime');
+
+            if(status === "MAINTENANCE") {
+                badge.style.color = "#fbbf24";
+                statusT.innerText = "MAINTENANCE";
+                head.innerText = "Perbaikan";
+                det.innerText = data.settings.keterangan_tutup || "Server sedang dalam perbaikan, tunggu sebentar ya!";
+                re.innerText = "Tunggu aja!";
+            } else {
+                badge.style.color = "#F47174"; 
+                statusT.innerText = "TOKO TUTUP";
+                head.innerText = "Toko Tutup";
+                det.innerText = data.settings.keterangan_tutup || "Maaf, kami sedang tidak menerima pesanan.";
+                re.innerText = "Cek lagi nanti!";
+            }
+        }
+
+        function sendWA() {
+            let msg = `Halo *${shopTitle}*,\nSaya ingin memesan:\n\n`;
+            selectedItems.forEach(i => msg += `• ${i.name} (${i.price})\n`);
+            window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+
+        updateSystem();
+        setInterval(updateSystem, 1000);
+    </script>
+</body>
+</html>
